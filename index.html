@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>World Belief Odyssey</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: white;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .title-font {
+            font-family: 'Cinzel', serif;
+        }
+        
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0px); } }
+        @keyframes glow { 0% { box-shadow: 0 0 5px rgba(59, 130, 246, 0.5); } 50% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.8); } 100% { box-shadow: 0 0 5px rgba(59, 130, 246, 0.5); } }
+        @keyframes spinSlow { 100% { transform: rotate(360deg); } }
+
+        .fade-in { animation: fadeIn 0.5s ease-out forwards; }
+        .slide-up { animation: slideUp 0.5s ease-out forwards; }
+        .delay-100 { animation-delay: 0.1s; }
+        .delay-200 { animation-delay: 0.2s; }
+        .delay-300 { animation-delay: 0.3s; }
+        
+        .floating { animation: float 3s ease-in-out infinite; }
+        .glowing { animation: glow 2s infinite; }
+        .earth-spin { animation: spinSlow 60s linear infinite; }
+
+        /* Map styling */
+        .map-node { transition: all 0.3s; }
+        .map-node:hover:not(.locked) { transform: scale(1.1); cursor: pointer; }
+        .locked { opacity: 0.5; filter: grayscale(100%); cursor: not-allowed; }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1e293b; }
+        ::-webkit-scrollbar-thumb { background: #3b82f6; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #2563eb; }
+
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body class="min-h-screen relative flex flex-col">
+
+    <!-- Canvas for final celebration -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Background Stars -->
+    <div class="fixed inset-0 z-[-1] bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-30"></div>
+    <div class="fixed inset-0 z-[-2] bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900"></div>
+
+    <header id="global-header" class="hidden sticky top-0 z-50 glass-panel p-4 border-b border-slate-700">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <h1 class="text-xl md:text-2xl font-bold title-font text-blue-300">
+                <i class="fa-solid fa-earth-americas mr-2"></i>World Belief Odyssey
+            </h1>
+            <div class="flex items-center gap-4">
+                <button onclick="showScreen('map')" class="text-sm bg-slate-700 hover:bg-slate-600 px-3 py-1 rounded-full transition">
+                    <i class="fa-solid fa-map-location-dot mr-1"></i> Map
+                </button>
+                <div class="text-right">
+                    <div class="text-xs text-slate-400 font-bold uppercase tracking-wider">Progress</div>
+                    <div class="flex items-center gap-2">
+                        <div class="w-24 md:w-32 h-2 bg-slate-700 rounded-full overflow-hidden">
+                            <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-blue-400 to-purple-500 w-0 transition-all duration-500"></div>
+                        </div>
+                        <span id="progress-text" class="text-sm font-bold text-yellow-400">0/7</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow flex items-center justify-center p-4">
+
+        <section id="screen-start" class="w-full max-w-4xl text-center space-y-8 fade-in">
+            <div class="relative w-48 h-48 mx-auto floating">
+                <div class="absolute inset-0 bg-blue-500 rounded-full blur-2xl opacity-20 glowing"></div>
+                <i class="fa-solid fa-globe text-[12rem] text-blue-400 earth-spin shadow-blue-500/50 drop-shadow-2xl"></i>
+            </div>
+            
+            <h1 class="text-5xl md:text-7xl font-bold title-font bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-purple-400 to-yellow-400 drop-shadow-lg">
+                WORLD BELIEF ODYSSEY
+            </h1>
+            
+            <div class="glass-panel p-8 rounded-2xl max-w-2xl mx-auto space-y-4 slide-up delay-100 shadow-xl">
+                <h2 class="text-2xl text-yellow-400 font-semibold">🌍 WELCOME, WORLD BELIEF EXPLORER!</h2>
+                <p class="text-lg text-slate-300 leading-relaxed">
+                    Long ago, people developed religions and belief systems to understand the world, explain life's mysteries, guide their actions, and organize their communities.
+                </p>
+                <p class="text-lg font-semibold text-white">
+                    But what happened to these ideas as civilizations changed?
+                </p>
+                <p class="text-lg text-slate-300">
+                    Your mission is to travel through time and discover how ancient beliefs continue to influence the modern world!
+                </p>
+            </div>
+
+            <button onclick="startGame()" class="slide-up delay-200 group relative inline-flex items-center justify-center px-8 py-4 text-lg font-bold text-white transition-all duration-200 bg-gradient-to-r from-blue-600 to-purple-600 border-none rounded-full cursor-pointer hover:scale-105 hover:shadow-[0_0_20px_rgba(139,92,246,0.5)] focus:outline-none ring-4 ring-purple-500/30">
+                🚀 BEGIN THE ODYSSEY
+                <div class="absolute inset-0 h-full w-full rounded-full group-hover:animate-ping opacity-20 bg-white"></div>
+            </button>
+        </section>
+
+        <section id="screen-map" class="hidden w-full max-w-5xl fade-in flex flex-col items-center">
+            <h2 class="text-4xl title-font font-bold text-center mb-8 text-yellow-400 drop-shadow-md">
+                🗺️ The Interactive Journey Map
+            </h2>
+            <p class="text-center text-slate-300 mb-10 max-w-2xl">Select an unlocked destination to continue your journey through history.</p>
+            
+            <div class="relative w-full aspect-[4/3] md:aspect-[16/9] glass-panel rounded-3xl p-4 md:p-8 overflow-hidden">
+                <!-- Decorative background elements -->
+                <i class="fa-solid fa-compass absolute top-4 left-4 text-4xl text-slate-600 opacity-50"></i>
+                
+                <!-- Map Grid/Flex layout for nodes -->
+                <div class="absolute inset-0 p-8 md:p-16" id="map-nodes-container">
+                    <!-- Nodes generated by JS -->
+                </div>
+            </div>
+            
+            <div id="badges-container" class="mt-8 flex gap-4 flex-wrap justify-center min-h-[60px]">
+                <!-- Badges go here -->
+            </div>
+        </section>
+
+        <section id="screen-level" class="hidden w-full max-w-4xl fade-in flex flex-col items-center pb-12">
+            
+            <div id="level-header" class="w-full text-center mb-8">
+                <div id="level-number" class="text-blue-400 font-bold uppercase tracking-widest text-sm mb-2"></div>
+                <h2 id="level-title" class="text-3xl md:text-5xl title-font font-bold text-white mb-2"></h2>
+                <h3 id="level-theme" class="text-xl text-yellow-400 font-semibold"></h3>
+            </div>
+
+            <div class="glass-panel w-full p-6 md:p-8 rounded-2xl mb-8 slide-up">
+                <p id="level-intro" class="text-lg md:text-xl text-slate-200 leading-relaxed text-center italic"></p>
+            </div>
+
+            <!-- Visual Examples Grid -->
+            <div class="w-full mb-10">
+                <h4 class="text-xl font-bold mb-4 text-slate-300 border-b border-slate-700 pb-2"><i class="fa-solid fa-image mr-2"></i>Historical Examples</h4>
+                <div id="level-images" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Cards generated by JS -->
+                </div>
+            </div>
+
+            <!-- Interactive Challenge Section -->
+            <div class="w-full glass-panel p-6 md:p-8 rounded-3xl border-2 border-indigo-500/30 relative overflow-hidden slide-up delay-200">
+                <div class="absolute top-0 right-0 p-4 opacity-10 text-8xl"><i class="fa-solid fa-gamepad"></i></div>
+                
+                <h3 class="text-2xl font-bold text-indigo-300 mb-6 flex items-center">
+                    <span id="challenge-icon" class="mr-3">🎮</span>
+                    <span id="challenge-title">INTERACTIVE CHALLENGE</span>
+                </h3>
+                
+                <div id="challenge-context" class="mb-6 text-lg text-slate-300 hidden"></div>
+                
+                <p id="challenge-question" class="text-xl font-semibold mb-6 text-white"></p>
+                
+                <div id="challenge-options" class="space-y-4 w-full">
+                    <!-- Buttons generated by JS -->
+                </div>
+
+                <div id="challenge-feedback" class="hidden mt-6 p-6 rounded-xl text-lg relative z-10 transition-all duration-300 transform">
+                    <!-- Feedback generated by JS -->
+                </div>
+                
+                <div class="mt-8 text-center hidden" id="next-level-container">
+                    <button id="next-level-btn" class="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-400 hover:to-emerald-500 text-white font-bold py-3 px-8 rounded-full shadow-lg hover:scale-105 transition-transform">
+                        Continue Journey <i class="fa-solid fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="screen-final" class="hidden w-full max-w-4xl fade-in flex flex-col items-center text-center">
+            <h2 class="text-sm text-blue-400 font-bold uppercase tracking-widest mb-2">FINAL DESTINATION</h2>
+            <h1 class="text-4xl md:text-6xl title-font font-bold text-yellow-400 mb-8 drop-shadow-[0_0_15px_rgba(250,204,21,0.5)]">
+                THE WORLD WE INHERITED
+            </h1>
+
+            <div class="relative w-64 h-64 mx-auto mb-8 floating">
+                <i class="fa-solid fa-earth-americas text-[16rem] text-green-400 drop-shadow-2xl"></i>
+                <!-- Small floating icons representing past levels -->
+                <i class="fa-solid fa-palette absolute top-0 left-0 text-3xl text-pink-400 animate-pulse"></i>
+                <i class="fa-solid fa-book absolute top-10 right-0 text-3xl text-blue-400 animate-pulse delay-100"></i>
+                <i class="fa-solid fa-scale-balanced absolute bottom-10 left-0 text-3xl text-red-400 animate-pulse delay-200"></i>
+                <i class="fa-solid fa-landmark absolute bottom-0 right-10 text-3xl text-yellow-400 animate-pulse delay-300"></i>
+            </div>
+
+            <div class="glass-panel p-8 rounded-2xl w-full mb-8 space-y-4">
+                <p class="text-xl text-white font-semibold">"Look around you, Explorer."</p>
+                <p class="text-lg text-slate-300">"The ancient world may be far behind us in time, but its ideas continue to live in the modern world."</p>
+            </div>
+
+            <div class="w-full glass-panel border-4 border-yellow-500/50 p-8 rounded-3xl relative">
+                <h3 class="text-2xl font-bold text-yellow-400 mb-6">🏆 FINAL CHALLENGE: THE ESSENTIAL QUESTION</h3>
+                <p class="text-2xl font-bold mb-8 title-font">
+                    🌍 HOW DID THE RELIGIONS AND BELIEF SYSTEMS OF EARLY CIVILIZATIONS SHAPE THE WORLD WE LIVE IN TODAY?
+                </p>
+                
+                <div id="final-options" class="space-y-4 text-left">
+                    <!-- Options generated by JS -->
+                </div>
+                
+                <div id="final-feedback" class="hidden mt-6 text-center">
+                    <p class="text-red-400 font-bold text-xl mb-4">Think carefully about all the destinations we visited.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="screen-victory" class="hidden w-full max-w-4xl fade-in flex flex-col items-center text-center py-12">
+            <div class="text-[8rem] text-yellow-400 mb-4 floating" style="animation-duration: 2s;">🏆</div>
+            
+            <h1 class="text-5xl md:text-7xl font-bold title-font bg-clip-text text-transparent bg-gradient-to-r from-yellow-300 via-yellow-500 to-yellow-600 mb-4">
+                CONGRATULATIONS!
+            </h1>
+            <h2 class="text-3xl text-white font-bold mb-8">WORLD BELIEF EXPLORER</h2>
+
+            <div class="glass-panel p-8 rounded-2xl w-full max-w-3xl mb-8 space-y-6">
+                <p class="text-lg text-slate-200">
+                    You have successfully completed the World Odyssey!
+                </p>
+                <p class="text-lg text-slate-200 font-semibold bg-indigo-900/50 p-4 rounded-xl border border-indigo-500/30">
+                    You discovered how the religions and belief systems of early civilizations continue to influence the modern world—from the art we admire and the knowledge we share to the laws we create, the languages we speak, the buildings we preserve, and the values that guide our communities.
+                </p>
+                <p class="text-xl text-yellow-300 italic">
+                    "The past is not simply behind us. It is part of the world we live in today."
+                </p>
+            </div>
+
+            <div class="mb-10">
+                <h3 class="text-2xl font-bold text-white mb-4">MASTER OF THE WORLD BELIEF ODYSSEY</h3>
+                <div class="flex items-center justify-center gap-2 text-3xl text-yellow-400 mb-2">
+                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                </div>
+                <p class="text-slate-400 font-bold tracking-widest">ODYSSEY SCORE: 6 / 6</p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-4">
+                <button onclick="location.reload()" class="bg-blue-600 hover:bg-blue-500 px-8 py-3 rounded-full font-bold transition flex items-center justify-center">
+                    <i class="fa-solid fa-rotate-right mr-2"></i> Play Again
+                </button>
+                <button onclick="showScreen('map')" class="bg-slate-700 hover:bg-slate-600 px-8 py-3 rounded-full font-bold transition flex items-center justify-center border border-slate-500">
+                    <i class="fa-solid fa-map mr-2"></i> View Journey Map
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        const gameData = {
+            levels: [
+                {
+                    id: 1,
+                    title: "The Gallery of the Sacred Soul",
+                    theme: "ART, CULTURE, AND EXPRESSION",
+                    intro: "You enter a magical gallery where ancient artworks transform into modern cultural expressions...",
+                    images: [
+                        { icon: "fa-om", color: "from-orange-500 to-red-500", title: "Hindu & Buddhist Art", desc: "Beliefs inspired sculptures, mandalas, and intricate temple designs." },
+                        { icon: "fa-moon", color: "from-emerald-500 to-teal-500", title: "Islamic Art", desc: "Geometric patterns and calligraphy became important forms of artistic expression." },
+                        { icon: "fa-cross", color: "from-blue-500 to-indigo-500", title: "Christian Art", desc: "Beliefs inspired paintings, music, sculptures, and stained-glass windows." },
+                        { icon: "fa-mask", color: "from-amber-600 to-yellow-600", title: "Indigenous Traditions", desc: "Festivals and sacred art preserve cultural identity today." }
+                    ],
+                    challenge: {
+                        icon: "fa-eye",
+                        title: "SPOT THE CULTURAL CONNECTION!",
+                        question: "How did religious beliefs primarily influence early art and culture?",
+                        options: [
+                            "They only allowed art to be made in black and white.",
+                            "They inspired new forms of expression like sculptures, patterns, music, and festivals.",
+                            "They prevented people from creating any form of art."
+                        ],
+                        correctIndex: 1,
+                        feedbackTitle: "✨ CULTURE UNLOCKED!",
+                        feedbackText: "Religious and belief systems continue to influence art, music, festivals, traditions, clothing, and cultural identity.",
+                        badge: { icon: "fa-palette", name: "Cultural Explorer" }
+                    }
+                },
+                {
+                    id: 2,
+                    title: "The Timeless Halls of Wisdom",
+                    theme: "EDUCATION, KNOWLEDGE, AND SCHOLARSHIP",
+                    intro: "You enter a giant ancient library filled with scrolls. As you move forward, the library transforms into a modern university...",
+                    images: [
+                        { icon: "fa-scroll", color: "from-amber-700 to-yellow-800", title: "Ancient Manuscripts", desc: "Preserved knowledge and philosophical thought across generations." },
+                        { icon: "fa-book-quran", color: "from-emerald-600 to-green-700", title: "Islamic Scholarship", desc: "Centers of learning advanced mathematics, astronomy, and medicine." },
+                        { icon: "fa-church", color: "from-stone-500 to-slate-600", title: "Monastic Schools", desc: "Christian monasteries laid the groundwork for medieval universities." },
+                        { icon: "fa-yin-yang", color: "from-red-600 to-rose-700", title: "Confucian Traditions", desc: "Emphasized the supreme importance of education and moral scholarship." }
+                    ],
+                    challenge: {
+                        icon: "fa-key",
+                        title: "UNLOCK THE KNOWLEDGE CHEST!",
+                        question: "Which statement BEST explains the influence of religion and belief systems on education?",
+                        options: [
+                            "They encouraged learning, scholarship, philosophy, and the preservation of knowledge.",
+                            "They completely stopped people from studying the natural world.",
+                            "They had no connection to education or schools."
+                        ],
+                        correctIndex: 0,
+                        feedbackTitle: "📚 KNOWLEDGE UNLOCKED!",
+                        feedbackText: "Across history, religious and belief traditions helped preserve knowledge, establish learning traditions, and encourage people to explore philosophy and the world around them.",
+                        badge: { icon: "fa-book-open", name: "Knowledge Seeker" }
+                    }
+                },
+                {
+                    id: 3,
+                    title: "The Citadel of Laws and Leaders",
+                    theme: "POLITICAL SYSTEMS, LAWS, AND GOVERNANCE",
+                    intro: "You enter an ancient city council chamber. Before your eyes, it transforms into a modern parliament and courthouse...",
+                    images: [
+                        { icon: "fa-scale-balanced", color: "from-yellow-600 to-amber-700", title: "Ancient Law Codes", desc: "Often intertwined with moral codes provided by belief systems." },
+                        { icon: "fa-crown", color: "from-purple-600 to-fuchsia-700", title: "Concepts of Leadership", desc: "Rulers were often seen as having a divine mandate or moral duty." },
+                        { icon: "fa-gavel", color: "from-slate-600 to-gray-700", title: "Modern Justice", desc: "Foundational ideas of fairness and rights have roots in early ethical teachings." }
+                    ],
+                    challenge: {
+                        icon: "fa-hammer",
+                        title: "BUILD A JUST SOCIETY!",
+                        question: "Which ideas from early belief systems influenced how many societies thought about leadership and laws?",
+                        options: [
+                            "Ideas focusing solely on entertainment and sports.",
+                            "Concepts of justice, moral responsibility, and social order.",
+                            "Beliefs that laws were unnecessary for civilization."
+                        ],
+                        correctIndex: 1,
+                        feedbackTitle: "🏛️ SOCIETY UNLOCKED!",
+                        feedbackText: "Religious and belief traditions influenced ideas about justice, morality, leadership, and social responsibilities. These ideas became part of the broader development of laws and political thought.",
+                        badge: { icon: "fa-building-columns", name: "Civic Explorer" }
+                    }
+                },
+                {
+                    id: 4,
+                    title: "The Valley of a Thousand Words",
+                    theme: "LANGUAGE, WRITING, AND LITERATURE",
+                    intro: "A magical valley filled with floating letters and ancient poems. As you travel, the scripts become modern books...",
+                    images: [
+                        { icon: "fa-book-bible", color: "from-blue-700 to-cyan-700", title: "Sacred Texts", desc: "Helped standardize languages and spread literacy." },
+                        { icon: "fa-language", color: "from-green-600 to-emerald-700", title: "Vocabulary", desc: "Words like 'karma', 'justice', and 'faith' entered everyday language." },
+                        { icon: "fa-feather-pointed", color: "from-red-700 to-orange-700", title: "Storytelling", desc: "Religious parables and epics shaped modern literary themes." }
+                    ],
+                    challenge: {
+                        icon: "fa-shoe-prints",
+                        title: "FOLLOW THE WORD TRAIL!",
+                        context: "Look at these words: Justice • Compassion • Peace • Karma • Dharma • Faith",
+                        question: "How can religions and belief systems influence language and literature?",
+                        options: [
+                            "Through sacred texts, stories, teachings, and ideas that become part of cultural expression.",
+                            "By preventing people from creating fictional stories.",
+                            "They only influence the names of ancient cities."
+                        ],
+                        correctIndex: 0,
+                        feedbackTitle: "🗣️ LANGUAGE UNLOCKED!",
+                        feedbackText: "Religious texts and traditions have influenced languages, literature, vocabulary, storytelling, and cultural expression.",
+                        badge: { icon: "fa-pen-nib", name: "Word Explorer" }
+                    }
+                },
+                {
+                    id: 5,
+                    title: "The Cities of the Sacred",
+                    theme: "ARCHITECTURE AND CULTURAL HERITAGE",
+                    intro: "You travel through a breathtaking ancient city. The grand structures evolve into famous cultural heritage sites...",
+                    images: [
+                        { icon: "fa-vihara", color: "from-orange-600 to-amber-600", title: "Temples (e.g., Angkor Wat)", desc: "Monumental architecture reflecting cosmic order." },
+                        { icon: "fa-mosque", color: "from-teal-600 to-emerald-600", title: "Mosques (e.g., Mecca)", desc: "Designed for communal prayer and geometric beauty." },
+                        { icon: "fa-place-of-worship", color: "from-indigo-600 to-blue-600", title: "Cathedrals (e.g., Notre-Dame)", desc: "Gothic arches and stained glass reaching toward the heavens." }
+                    ],
+                    challenge: {
+                        icon: "fa-magnifying-glass",
+                        title: "LANDMARK DETECTIVE!",
+                        question: "What do these monumental places tell us about the influence of belief systems?",
+                        options: [
+                            "They were built randomly without any specific purpose.",
+                            "They show how beliefs influenced architecture, art, community spaces, and cultural heritage.",
+                            "They prove that ancient people only cared about engineering, not religion."
+                        ],
+                        correctIndex: 1,
+                        feedbackTitle: "🏗️ HERITAGE UNLOCKED!",
+                        feedbackText: "Religious architecture continues to shape the world's cultural landscapes and helps communities preserve their history and identity.",
+                        badge: { icon: "fa-landmark-dome", name: "Heritage Explorer" }
+                    }
+                },
+                {
+                    id: 6,
+                    title: "The Bridge of Humanity",
+                    theme: "VALUES, ETHICS, AND COMMUNITY LIFE",
+                    intro: "You arrive at a bridge connecting the ancient and modern worlds, decorated with symbols of compassion, justice, and peace...",
+                    images: [
+                        { icon: "fa-hands-holding-child", color: "from-rose-500 to-pink-600", title: "Charity & Giving", desc: "Many traditions mandate giving to the poor and vulnerable." },
+                        { icon: "fa-handshake-angle", color: "from-blue-500 to-cyan-600", title: "Community Service", desc: "Organizing food drives, hospitals, and shelters." },
+                        { icon: "fa-dove", color: "from-slate-400 to-gray-500", title: "Peacebuilding", desc: "Ethical teachings promoting non-violence and conflict resolution." }
+                    ],
+                    challenge: {
+                        icon: "fa-bridge",
+                        title: "CROSS THE BRIDGE!",
+                        context: "Scenario: A community organizes a food drive to help families affected by a natural disaster.",
+                        question: "Which historical influence is demonstrated in this modern situation?",
+                        options: [
+                            "The desire for competition and profit.",
+                            "The influence of compassion, charity, and community service.",
+                            "The need for entertainment during difficult times."
+                        ],
+                        correctIndex: 1,
+                        feedbackTitle: "🤝 HUMANITY UNLOCKED!",
+                        feedbackText: "Many religious and belief traditions encourage compassion, generosity, service, and care for others. These ideas continue to influence community action and humanitarian efforts today.",
+                        badge: { icon: "fa-handshake", name: "Bridge Builder" }
+                    }
+                }
+            ],
+            finalQuestion: {
+                options: [
+                    "They only influenced the religious practices of ancient people and have little connection to the modern world.",
+                    "They influenced and continue to shape many aspects of life, including art, education, laws, language, architecture, and values.",
+                    "They only influenced the construction of temples and other religious buildings.",
+                    "They completely determine how every modern society is organized without any other influences."
+                ],
+                correctIndex: 1
+            }
+        };
+
+        let currentState = {
+            screen: 'start',
+            unlockedLevel: 1, // 1 to 7 (7 is final)
+            currentLevelViewing: null,
+            badges: []
+        };
+
+        const screens = {
+            start: document.getElementById('screen-start'),
+            map: document.getElementById('screen-map'),
+            level: document.getElementById('screen-level'),
+            final: document.getElementById('screen-final'),
+            victory: document.getElementById('screen-victory')
+        };
+        const header = document.getElementById('global-header');
+
+        function showScreen(screenName) {
+            // Hide all screens
+            Object.values(screens).forEach(s => s.classList.add('hidden'));
+            
+            // Show target screen
+            screens[screenName].classList.remove('hidden');
+            currentState.screen = screenName;
+
+            // Header visibility
+            if (screenName === 'start') {
+                header.classList.add('hidden');
+            } else {
+                header.classList.remove('hidden');
+            }
+
+            if (screenName === 'map') renderMap();
+            if (screenName === 'final') renderFinal();
+            
+            window.scrollTo(0, 0);
+        }
+
+        function startGame() {
+            showScreen('map');
+        }
+
+        function updateProgress() {
+            const count = currentState.unlockedLevel - 1; // 0 to 6 completed
+            document.getElementById('progress-text').innerText = `${count}/7`;
+            const percentage = (count / 7) * 100;
+            document.getElementById('progress-bar-fill').style.width = `${percentage}%`;
+            
+            // Render badges on map
+            const badgeContainer = document.getElementById('badges-container');
+            badgeContainer.innerHTML = '';
+            currentState.badges.forEach(badge => {
+                badgeContainer.innerHTML += `
+                    <div class="bg-indigo-900/80 border border-indigo-400 text-indigo-200 px-3 py-1 rounded-full text-sm font-bold shadow-[0_0_10px_rgba(99,102,241,0.5)] fade-in">
+                        <i class="fa-solid ${badge.icon} mr-1 text-yellow-400"></i> ${badge.name}
+                    </div>
+                `;
+            });
+        }
+
+        function renderMap() {
+            updateProgress();
+            const container = document.getElementById('map-nodes-container');
+            container.innerHTML = '';
+
+            // Map layout configuration (relative positioning for a stylized path)
+            const positions = [
+                { top: '10%', left: '10%' },
+                { top: '30%', left: '35%' },
+                { top: '15%', left: '70%' },
+                { top: '55%', left: '80%' },
+                { top: '80%', left: '50%' },
+                { top: '65%', left: '15%' },
+                { top: '45%', left: '50%' } // Final
+            ];
+
+            // Draw connecting lines first (SVG)
+            let svg = `<svg class="absolute inset-0 w-full h-full pointer-events-none" style="z-index: 0;">`;
+            for(let i=0; i<positions.length-1; i++) {
+                const isPathUnlocked = (i + 2) <= currentState.unlockedLevel;
+                const strokeColor = isPathUnlocked ? '#3b82f6' : '#334155';
+                const strokeWidth = isPathUnlocked ? '4' : '2';
+                const dash = isPathUnlocked ? '' : 'stroke-dasharray="5,5"';
+                svg += `<line x1="${positions[i].left}" y1="${positions[i].top}" x2="${positions[i+1].left}" y2="${positions[i+1].top}" stroke="${strokeColor}" stroke-width="${strokeWidth}" ${dash} class="transition-all duration-500" />`;
+            }
+            svg += `</svg>`;
+            container.innerHTML += svg;
+
+            // Draw Nodes
+            gameData.levels.forEach((lvl, index) => {
+                const isUnlocked = lvl.id <= currentState.unlockedLevel;
+                const isCompleted = lvl.id < currentState.unlockedLevel;
+                createMapNode(container, lvl.id, lvl.title, positions[index], isUnlocked, isCompleted, `loadLevel(${lvl.id})`);
+            });
+
+            // Final Node
+            const finalUnlocked = currentState.unlockedLevel >= 7;
+            createMapNode(container, 7, "Final Destination", positions[6], finalUnlocked, false, `showScreen('final')`, true);
+        }
+
+        function createMapNode(container, id, title, pos, isUnlocked, isCompleted, onClickAction, isFinal = false) {
+            const statusClass = isUnlocked ? 'glowing cursor-pointer hover:scale-110' : 'locked';
+            const bgColor = isFinal ? (isUnlocked ? 'bg-yellow-500' : 'bg-slate-700') : (isCompleted ? 'bg-green-500' : (isUnlocked ? 'bg-blue-500' : 'bg-slate-700'));
+            const icon = isFinal ? 'fa-star' : (isCompleted ? 'fa-check' : 'fa-location-dot');
+
+            const nodeHtml = `
+                <div class="absolute transform -translate-x-1/2 -translate-y-1/2 flex flex-col items-center transition-all duration-300 ${statusClass}" 
+                     style="top: ${pos.top}; left: ${pos.left}; z-index: 10;"
+                     ${isUnlocked ? `onclick="${onClickAction}"` : ''}>
+                    
+                    <div class="w-12 h-12 rounded-full ${bgColor} flex items-center justify-center text-white shadow-lg text-xl border-2 border-white/20 relative">
+                        <i class="fa-solid ${icon}"></i>
+                        ${isUnlocked && !isCompleted && !isFinal ? `<span class="absolute -top-1 -right-1 flex h-3 w-3"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-yellow-400 opacity-75"></span><span class="relative inline-flex rounded-full h-3 w-3 bg-yellow-500"></span></span>` : ''}
+                    </div>
+                    
+                    <div class="mt-2 bg-slate-900/80 backdrop-blur-sm px-2 py-1 rounded text-xs font-bold text-center max-w-[120px] shadow border border-slate-700 whitespace-nowrap">
+                        ${isFinal ? 'FINAL' : `Lvl ${id}`}: ${title.split(' ').slice(0, 3).join(' ')}...
+                    </div>
+                </div>
+            `;
+            container.innerHTML += nodeHtml;
+        }
+
+        function loadLevel(levelId) {
+            const level = gameData.levels.find(l => l.id === levelId);
+            if (!level) return;
+            currentState.currentLevelViewing = levelId;
+
+            document.getElementById('level-number').innerText = `Destination ${level.id}`;
+            document.getElementById('level-title').innerText = level.title;
+            document.getElementById('level-theme').innerText = level.theme;
+            document.getElementById('level-intro').innerText = level.intro;
+
+            // Render Images
+            const imagesContainer = document.getElementById('level-images');
+            imagesContainer.innerHTML = '';
+            level.images.forEach((img, idx) => {
+                imagesContainer.innerHTML += `
+                    <div class="bg-slate-800 rounded-xl overflow-hidden shadow-lg border border-slate-700 group hover:-translate-y-1 transition-transform slide-up delay-${(idx+1)*100}">
+                        <div class="h-40 bg-gradient-to-br ${img.color} flex flex-col items-center justify-center relative overflow-hidden">
+                            <div class="absolute inset-0 bg-black/10"></div>
+                            <i class="fa-solid ${img.icon} text-5xl text-white/90 drop-shadow-md z-10 group-hover:scale-110 transition-transform duration-500"></i>
+                        </div>
+                        <div class="p-4">
+                            <h5 class="font-bold text-lg mb-1 text-white">${img.title}</h5>
+                            <p class="text-sm text-slate-300">${img.desc}</p>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Setup Challenge
+            document.getElementById('challenge-title').innerText = level.challenge.title;
+            document.getElementById('challenge-icon').innerHTML = `<i class="fa-solid ${level.challenge.icon}"></i>`;
+            
+            const contextEl = document.getElementById('challenge-context');
+            if (level.challenge.context) {
+                contextEl.innerText = level.challenge.context;
+                contextEl.classList.remove('hidden');
+            } else {
+                contextEl.classList.add('hidden');
+            }
+
+            document.getElementById('challenge-question').innerText = level.challenge.question;
+
+            const optionsContainer = document.getElementById('challenge-options');
+            optionsContainer.innerHTML = '';
+            
+            const isAlreadyCompleted = levelId < currentState.unlockedLevel;
+
+            level.challenge.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = `w-full text-left p-4 rounded-xl border-2 border-slate-600 bg-slate-800 hover:bg-slate-700 transition-colors text-slate-200 font-medium`;
+                btn.innerText = opt;
+                
+                if (isAlreadyCompleted) {
+                    btn.disabled = true;
+                    if (idx === level.challenge.correctIndex) {
+                        btn.classList.add('border-green-500', 'bg-green-900/30', 'text-white');
+                        btn.innerHTML += ' <i class="fa-solid fa-check text-green-400 float-right mt-1"></i>';
+                    }
+                } else {
+                    btn.onclick = () => handleAnswer(levelId, idx, level.challenge.correctIndex);
+                }
+                optionsContainer.appendChild(btn);
+            });
+
+            const feedbackEl = document.getElementById('challenge-feedback');
+            const nextBtnContainer = document.getElementById('next-level-container');
+            
+            if (isAlreadyCompleted) {
+                showFeedback(feedbackEl, true, level.challenge.feedbackTitle, level.challenge.feedbackText);
+                nextBtnContainer.classList.remove('hidden');
+                document.getElementById('next-level-btn').onclick = () => showScreen('map');
+            } else {
+                feedbackEl.classList.add('hidden');
+                nextBtnContainer.classList.add('hidden');
+            }
+
+            showScreen('level');
+        }
+
+        function handleAnswer(levelId, selectedIndex, correctIndex) {
+            const level = gameData.levels.find(l => l.id === levelId);
+            const feedbackEl = document.getElementById('challenge-feedback');
+            const buttons = document.getElementById('challenge-options').children;
+
+            // Disable buttons after click
+            Array.from(buttons).forEach(b => {
+                b.disabled = true;
+                b.classList.remove('hover:bg-slate-700');
+            });
+
+            if (selectedIndex === correctIndex) {
+                // Correct
+                buttons[selectedIndex].classList.add('border-green-500', 'bg-green-900/30');
+                showFeedback(feedbackEl, true, level.challenge.feedbackTitle, level.challenge.feedbackText);
+                
+                // Unlock next
+                if (currentState.unlockedLevel === levelId) {
+                    currentState.unlockedLevel++;
+                    currentState.badges.push(level.challenge.badge);
+                }
+                
+                const nextBtn = document.getElementById('next-level-btn');
+                document.getElementById('next-level-container').classList.remove('hidden');
+                nextBtn.onclick = () => showScreen('map');
+
+            } else {
+                // Incorrect
+                buttons[selectedIndex].classList.add('border-red-500', 'bg-red-900/30');
+                buttons[correctIndex].classList.add('border-green-500', 'bg-green-900/30'); // show correct
+                showFeedback(feedbackEl, false, "Not quite right.", "Review the historical examples above and try again.");
+                
+                // Allow retry
+                setTimeout(() => {
+                    feedbackEl.classList.add('hidden');
+                    Array.from(buttons).forEach((b, idx) => {
+                        b.disabled = false;
+                        b.className = `w-full text-left p-4 rounded-xl border-2 border-slate-600 bg-slate-800 hover:bg-slate-700 transition-colors text-slate-200 font-medium`;
+                    });
+                }, 2500);
+            }
+        }
+
+        function showFeedback(el, isSuccess, title, text) {
+            el.classList.remove('hidden', 'bg-green-900/50', 'bg-red-900/50', 'border-green-500', 'border-red-500');
+            
+            const colorClass = isSuccess ? 'green' : 'red';
+            const icon = isSuccess ? 'fa-check-circle' : 'fa-circle-xmark';
+            
+            el.classList.add(`bg-${colorClass}-900/50`, `border-${colorClass}-500`, 'border-2', 'fade-in');
+            
+            el.innerHTML = `
+                <h4 class="font-bold text-${colorClass}-400 mb-2 flex items-center text-xl">
+                    <i class="fa-solid ${icon} mr-2"></i> ${title}
+                </h4>
+                <p class="text-white">${text}</p>
+            `;
+        }
+
+        function renderFinal() {
+            const optionsContainer = document.getElementById('final-options');
+            optionsContainer.innerHTML = '';
+            
+            gameData.finalQuestion.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = `w-full text-left p-4 rounded-xl border-2 border-slate-600 bg-slate-800 hover:bg-slate-700 transition-colors text-lg text-slate-200`;
+                btn.innerHTML = `<span class="font-bold text-yellow-500 mr-2">${String.fromCharCode(65 + idx)}.</span> ${opt}`;
+                
+                btn.onclick = () => handleFinalAnswer(idx, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function handleFinalAnswer(selectedIndex, btnElement) {
+            const buttons = document.getElementById('final-options').children;
+            Array.from(buttons).forEach(b => b.disabled = true);
+
+            if (selectedIndex === gameData.finalQuestion.correctIndex) {
+                // Victory!
+                btnElement.classList.add('border-green-500', 'bg-green-900/50');
+                startConfetti();
+                setTimeout(() => {
+                    showScreen('victory');
+                }, 1500);
+            } else {
+                // Incorrect
+                btnElement.classList.add('border-red-500', 'bg-red-900/50');
+                document.getElementById('final-feedback').classList.remove('hidden');
+                
+                setTimeout(() => {
+                    document.getElementById('final-feedback').classList.add('hidden');
+                    Array.from(buttons).forEach(b => {
+                        b.disabled = false;
+                        b.className = `w-full text-left p-4 rounded-xl border-2 border-slate-600 bg-slate-800 hover:bg-slate-700 transition-colors text-lg text-slate-200`;
+                    });
+                }, 3000);
+            }
+        }
+
+        function startConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const particles = [];
+            const colors = ['#facc15', '#3b82f6', '#ec4899', '#10b981', '#a855f7'];
+
+            for (let i = 0; i < 150; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    w: Math.random() * 10 + 5,
+                    h: Math.random() * 10 + 5,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    vy: Math.random() * 3 + 2,
+                    vx: Math.random() * 4 - 2,
+                    rot: Math.random() * 360,
+                    rotSpeed: Math.random() * 10 - 5
+                });
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let active = false;
+                
+                particles.forEach(p => {
+                    p.y += p.vy;
+                    p.x += p.vx;
+                    p.rot += p.rotSpeed;
+                    
+                    if (p.y < canvas.height) active = true;
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rot * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+
+                if (active) requestAnimationFrame(animate);
+                else ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+            animate();
+        }
+
+        // Handle window resize for confetti
+        window.addEventListener('resize', () => {
+            const canvas = document.getElementById('confetti-canvas');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+    </script>
+</body>
+</html>
